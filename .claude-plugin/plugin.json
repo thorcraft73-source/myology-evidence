@@ -1,0 +1,16 @@
+{
+  "name": "myology-evidence",
+  "version": "0.1.0",
+  "description": "Grade how strong a study is, and check claims about compounds against PubMed and FDA labels.",
+  "author": { "name": "Myology", "url": "https://myology.fyi" },
+  "homepage": "https://myology.fyi",
+  "repository": "https://github.com/thorcraft73-source/myology-evidence",
+  "license": "Apache-2.0",
+  "keywords": ["pharmacology", "evidence", "pubmed", "fda"],
+  "mcpServers": {
+    "myology-evidence": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/server.js"]
+    }
+  }
+}

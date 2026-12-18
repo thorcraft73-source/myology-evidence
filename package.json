@@ -1,0 +1,20 @@
+{
+  "name": "myology-evidence",
+  "version": "0.1.0",
+  "description": "Grade how strong a study is, and check a claim about a compound against PubMed and FDA labels. Library, CLI and MCP server. Zero dependencies.",
+  "main": "src/index.js",
+  "bin": {
+    "myology-evidence": "bin/myology-evidence.js",
+    "myology-evidence-mcp": "mcp/server.js"
+  },
+  "files": ["src", "bin", "mcp", "schema", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test",
+    "live": "node --test --test-name-pattern=label test/live.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["pharmacology", "evidence", "pubmed", "openfda", "mesh", "mcp", "claude", "fact-check", "evidence-grading"],
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/thorcraft73-source/myology-evidence.git" },
+  "homepage": "https://myology.fyi"
+}

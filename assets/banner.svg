@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Myology Evidence: grade the study, not the headline">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05060a"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="streakA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7cf3ff" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#7cf3ff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="streakB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a98bff" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#a98bff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cf3ff" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#a98bff" stop-opacity=".9"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+
+  <rect width="1280" height="420" fill="url(#bg)"/>
+
+  <g opacity=".85">
+    <rect x="-80" y="92" width="900" height="2" fill="url(#streakA)" transform="rotate(-8 400 92)" filter="url(#glow)"/>
+    <rect x="-80" y="92" width="900" height="1.2" fill="url(#streakA)" transform="rotate(-8 400 92)"/>
+    <rect x="380" y="330" width="1000" height="2" fill="url(#streakB)" transform="rotate(-6 880 330)" filter="url(#glow)"/>
+    <rect x="380" y="330" width="1000" height="1.2" fill="url(#streakB)" transform="rotate(-6 880 330)"/>
+    <rect x="600" y="40" width="760" height="1" fill="url(#streakA)" opacity=".5" transform="rotate(-4 980 40)"/>
+  </g>
+
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+    <text x="80" y="150" fill="#ffffff" font-size="64" font-weight="600" letter-spacing="-1.5">Grade the study,</text>
+    <text x="80" y="222" fill="#ffffff" fill-opacity=".55" font-size="64" font-weight="600" letter-spacing="-1.5">not the headline.</text>
+    <text x="82" y="282" fill="#9aa4b2" font-size="20">Evidence tiers and claim checks against PubMed and FDA labels.</text>
+    <text x="82" y="312" fill="#9aa4b2" font-size="20">Library, CLI and MCP server. Zero dependencies.</text>
+    <text x="82" y="372" fill="#7cf3ff" font-size="15" letter-spacing="3">MYOLOGY · EVIDENCE</text>
+  </g>
+
+  <g transform="translate(790 96)">
+    <rect x="0" y="0" width="410" height="232" rx="22" fill="#7cf3ff" opacity=".12" filter="url(#soft)"/>
+    <rect x="0" y="0" width="410" height="232" rx="22" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.2"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+      <text x="26" y="44" fill="#9aa4b2">$ myology-evidence check testosterone \</text>
+      <text x="26" y="66" fill="#9aa4b2">    "erythrocytosis, oedema, hepatitis"</text>
+      <text x="26" y="112" fill="#7cf3ff">●</text><text x="46" y="112" fill="#e8ecf2">erythrocytosis</text><text x="200" y="112" fill="#7cf3ff">label · polycythemia</text>
+      <text x="26" y="142" fill="#7cf3ff">●</text><text x="46" y="142" fill="#e8ecf2">oedema</text><text x="200" y="142" fill="#7cf3ff">label · edema</text>
+      <text x="26" y="172" fill="#a98bff">◐</text><text x="46" y="172" fill="#e8ecf2">hepatitis</text><text x="200" y="172" fill="#a98bff">literature</text>
+      <text x="26" y="210" fill="#6b7480" font-size="12">evidence, not a verdict</text>
+    </g>
+  </g>
+</svg>

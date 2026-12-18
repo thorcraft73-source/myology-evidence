@@ -1,0 +1,11 @@
+{
+  "name": "myology",
+  "owner": { "name": "Myology", "url": "https://myology.fyi" },
+  "plugins": [
+    {
+      "name": "myology-evidence",
+      "source": "./",
+      "description": "Evidence tiers and claim checks against PubMed and FDA labels."
+    }
+  ]
+}

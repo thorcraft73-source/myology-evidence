@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/thorcraft73-source/myology-evidence/schema/evidence-record.schema.json",
+  "title": "Evidence record",
+  "description": "How one claim was shown: what kind of study, in whom, under what conditions, and how sure we are of its direction and size. Every field is optional; the tier is derived from them, never asserted.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "design": {
+      "description": "What kind of study.",
+      "enum": ["meta", "rct", "xover", "ctrl", "obs", "case", "animal", "invitro", "review", "mech"]
+    },
+    "species": {
+      "description": "Who it was done in. Unlisted species score as 'not stated'.",
+      "type": "string",
+      "examples": ["human", "primate", "dog", "sheep", "rat", "mouse", "rabbit", "horse", "bovine", "pig", "chick", "zebrafish", "cell"]
+    },
+    "n": { "description": "Sample size.", "type": "integer", "minimum": 1 },
+    "pop": { "description": "Which population, e.g. 'young trained men', 'postmenopausal women'.", "type": "string" },
+    "bounds": {
+      "description": "The conditions the finding holds under: dose, duration, tissue, co-treatment. Fill this in even when it feels obvious.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "dir": { "description": "Confidence in the direction of the effect, 0 to 3.", "type": "integer", "minimum": 0, "maximum": 3 },
+    "mag": { "description": "Confidence in the size of the effect, 0 to 3. 0 means no magnitude was reported.", "type": "integer", "minimum": 0, "maximum": 3 },
+    "rep": { "description": "How it sits with other work. 'contested' always shows as disputed.", "enum": ["replicated", "single", "contested"] },
+    "pmid": { "description": "PubMed identifier of the source.", "type": "string", "pattern": "^[0-9]+$" },
+    "conflicts": { "description": "PMIDs of work that disagrees.", "type": "array", "items": { "type": "string", "pattern": "^[0-9]+$" } },
+    "provenance": { "description": "Who drew an inference, when design is 'mech'.", "type": "string" }
+  },
+  "examples": [
+    {
+      "design": "rct",
+      "species": "human",
+      "n": 26,
+      "pop": "young men",
+      "bounds": ["oral 16 mg/day", "11 weeks", "alongside resistance training"],
+      "dir": 3,
+      "mag": 2,
+      "rep": "single",
+      "pmid": "33357007"
+    }
+  ]
+}
