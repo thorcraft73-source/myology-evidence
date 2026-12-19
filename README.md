@@ -45,8 +45,9 @@ Then ask something like *"Is erythrocytosis a documented effect of testosterone?
 npx myology-evidence grade '{"design":"rct","species":"human","n":26,"dir":3,"mag":2}'
 ```
 ```
-█ verified  (score 0.95)
+▇ established  (score 0.95)
   randomised trial · in humans · n=26
+  limit: one study, not yet replicated, capped at established
 ```
 
 ```bash
@@ -63,15 +64,16 @@ Same direction, same confidence. One was done in people.
 
 | tier | what it means | typical evidence |
 |---|---|---|
-| `verified` | measured in people, with a size | human RCT or meta-analysis |
-| `established` | sure it happens, less sure how much | controlled human study, decisive case report |
+| `verified` | measured in people, with a size, and repeated | replicated human RCT or meta-analysis |
+| `established` | sure it happens, less sure how much | a single human RCT, controlled human study, decisive case report |
 | `canon` | textbook, not freshly tested | narrative review, mechanistic reasoning at best |
 | `claimed` | plausible, not shown in people | rodent or cell work, uncertain direction |
 | `speculative` | thin | very small or very indirect |
 | `disputed` | good sources disagree | anything marked `contested` |
 
-The score is `design × species × replication × sample size`, then four caps that exist because a high score would mislead:
+The score is `design × species × replication × sample size`, then five caps that exist because a high score would mislead:
 
+- **One study, not yet replicated**: capped at `established`. `verified` needs the finding repeated (`rep: "replicated"`) or pooled in a meta-analysis, so a single trial of two dozen people can't outrank a body of work.
 - **Unsure of direction** (`dir ≤ 1`): capped at `claimed`.
 - **Inference, no study** (`design: "mech"`): capped at `canon`.
 - **No magnitude reported** (`mag: 0`): capped at `established`.
