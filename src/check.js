@@ -107,21 +107,21 @@ function createChecker(options = {}) {
 
   async function getText(url, tries = 0) {
     await pace();
+    let res;
     try {
-      const res = await fetchImpl(url, { headers: { 'user-agent': tool } });
-      if ((res.status === 429 || res.status >= 500) && tries < 3) {
-        await new Promise((r) => setTimeout(r, 1500 * (tries + 1)));
-        return getText(url, tries + 1);
-      }
-      if (res.status === 404) return '';
-      return await res.text();
+      res = await fetchImpl(url, { headers: { 'user-agent': tool } });
+      if (res.status === 429 || res.status >= 500) throw new Error(`Evidence service returned HTTP ${res.status}`);
+      if (res.status < 400) return await res.text();
     } catch (err) {
-      if (tries < 3) {
-        await new Promise((r) => setTimeout(r, 1500 * (tries + 1)));
-        return getText(url, tries + 1);
-      }
-      throw err;
+      if (tries >= 3) throw err;
+      await new Promise((r) => setTimeout(r, 1500 * (tries + 1)));
+      return getText(url, tries + 1);
     }
+    if (res.status === 404 && url.startsWith(OPENFDA + '?')) {
+      const body = JSON.parse(await res.text());
+      if (body.error?.code === 'NOT_FOUND' && /no matches found/i.test(body.error.message)) return '{"results":[]}';
+    }
+    throw new Error(`Evidence service returned HTTP ${res.status}`);
   }
 
   function eutils(path, params) {
@@ -137,8 +137,7 @@ function createChecker(options = {}) {
     if (cache.mesh.has(key)) return cache.mesh.get(key);
     let out = { heading: '', terms: [] };
     const search = await getText(eutils('esearch.fcgi', { db: 'mesh', retmode: 'json', retmax: '1', term }));
-    let id = null;
-    try { id = JSON.parse(search).esearchresult.idlist[0]; } catch { /* no hit */ }
+    const [id] = JSON.parse(search).esearchresult.idlist;
     if (id) {
       const full = await getText(eutils('efetch.fcgi', { db: 'mesh', rettype: 'full', id }));
       const heading = ((full.match(/^1:\s*(.+)$/m) || [])[1] || '').trim();
@@ -164,11 +163,9 @@ function createChecker(options = {}) {
     if (options.fdaApiKey) q.set('api_key', options.fdaApiKey);
     const raw = await getText(OPENFDA + '?' + q.toString());
     let text = '';
-    try {
-      for (const r of JSON.parse(raw).results || []) {
-        for (const f of LABEL_SECTIONS) if (r[f]) text += ' ' + r[f].join(' ');
-      }
-    } catch { /* no label */ }
+    for (const r of JSON.parse(raw).results) {
+      for (const f of LABEL_SECTIONS) if (r[f]) text += ' ' + r[f].join(' ');
+    }
     text = text.toLowerCase();
     cache.label.set(key, text);
     return text;
@@ -178,8 +175,9 @@ function createChecker(options = {}) {
   async function pubmedCount(query) {
     if (cache.count.has(query)) return cache.count.get(query);
     const raw = await getText(eutils('esearch.fcgi', { db: 'pubmed', retmode: 'json', retmax: '0', term: query }));
-    let n = 0;
-    try { n = parseInt(JSON.parse(raw).esearchresult.count || '0', 10) || 0; } catch { /* zero */ }
+    const count = JSON.parse(raw).esearchresult.count;
+    if (!/^\d+$/.test(String(count))) throw new Error('Invalid PubMed count');
+    const n = Number(count);
     cache.count.set(query, n);
     return n;
   }
@@ -194,20 +192,27 @@ function createChecker(options = {}) {
     if (!compound || !effect) throw new Error('Both a compound and an effect are needed');
     const { heading, terms } = await expand(effect);
     const query = `"${compound}" AND "${heading || effect}"`;
-    const pubmedUrl = 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(query);
-    const base = { compound, effect, meshHeading: heading || null, pubmedUrl };
+    const pubmedUrl = (term) => 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(term);
+    const base = { compound, effect, meshHeading: heading || null, pubmedUrl: pubmedUrl(query) };
 
     const known = await pubmedCount(`"${compound}"`);
     if (!known) return { ...base, grade: 'unchecked', papers: 0, matched: null, labelSearched: false };
 
     const label = await labelText(compound);
-    const hit = label ? terms.find((t) => label.includes(t)) : undefined;
+    const normalize = (text) => text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const words = ' ' + normalize(label) + ' ';
+    const hit = terms.find((term) => {
+      const phrase = normalize(term);
+      return phrase && words.includes(' ' + phrase + ' ');
+    });
     if (hit) return { ...base, grade: 'label', papers: null, matched: hit, labelSearched: true };
 
     // Ask with the MeSH heading first, then the term as written.
     let papers = await pubmedCount(query);
     if (!papers && heading && heading.toLowerCase() !== effect.toLowerCase()) {
-      papers = await pubmedCount(`"${compound}" AND "${effect}"`);
+      const fallback = `"${compound}" AND "${effect}"`;
+      papers = await pubmedCount(fallback);
+      base.pubmedUrl = pubmedUrl(fallback);
     }
     return { ...base, grade: papers > 0 ? 'literature' : 'none', papers, matched: null, labelSearched: !!label };
   }
@@ -216,8 +221,8 @@ function createChecker(options = {}) {
    * Check a sentence about a compound. Effects are named explicitly or found
    * in the text by their suffixes (hepatitis, erythrocytosis, gynaecomastia...).
    */
-  async function checkClaim({ compound, claim = '', effects } = {}) {
-    const list = (Array.isArray(effects) && effects.length ? effects : effectTerms(claim)).slice(0, 12);
+  async function checkClaim({ compound, claim = '', effects } = {}, maxEffects = 12) {
+    const list = (Array.isArray(effects) && effects.length ? effects : effectTerms(claim)).slice(0, maxEffects);
     const population = POPULATION.test(claim);
     const results = [];
     for (const e of list) results.push(await checkEffect(compound, e));
