@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="#try-it-with-nothing-to-install">Try it</a> ·
   <a href="#sixty-seconds">Sixty seconds</a> ·
   <a href="#the-tiers">The tiers</a> ·
   <a href="#check-a-claim">Check a claim</a> ·
@@ -23,6 +24,20 @@ It does two things, and only two:
 
 1. **Grade a study.** Give it how a study was built (design, species, sample size, replication, how sure we are of the direction and the size) and it derives a tier. You never type the tier yourself, so a contradicting paper lowers the badge on its own.
 2. **Check a claim.** Give it a compound and a sentence. It finds the effects named in the sentence and asks two public sources about each: the compound's FDA label, and PubMed. It returns what it found. It never returns "true".
+
+## Try it with nothing to install
+
+Myology runs this package as a hosted MCP server. Add it to any AI app that takes MCP connectors and ask it to grade a study or check a claim:
+
+```
+https://myology.fyi/mcp
+```
+
+- **Claude:** Settings > Connectors > Add custom connector, and paste the address.
+- **Claude Code:** `claude mcp add --transport http myology https://myology.fyi/mcp`
+- **ChatGPT:** add it as a custom connector in developer mode.
+
+Then ask something like *"Is erythrocytosis a documented effect of testosterone?"* or *"Grade a 12-week crossover in 8 trained men."*
 
 ## Sixty seconds
 
