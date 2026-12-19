@@ -3,11 +3,28 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { grade, lower } = require('../src');
 
-test('a human RCT with a measured effect is verified', () => {
+test('one human RCT with a measured effect is established, not verified', () => {
   const g = grade({ design: 'rct', species: 'human', n: 26, dir: 3, mag: 2, rep: 'single', pmid: '33357007' });
-  assert.equal(g.tier, 'verified');
+  assert.equal(g.tier, 'established');
   assert.equal(g.score, 0.95);
+  assert.deepEqual(g.limits, ['one study, not yet replicated, capped at established']);
   assert.match(g.summary, /randomised trial · in humans · n=26/);
+});
+
+test('a replicated human RCT is verified', () => {
+  assert.equal(grade({ design: 'rct', species: 'human', n: 26, dir: 3, mag: 2, rep: 'replicated' }).tier, 'verified');
+});
+
+test('a meta-analysis is verified without a replication flag', () => {
+  assert.equal(grade({ design: 'meta', species: 'human', dir: 3, mag: 2 }).tier, 'verified');
+});
+
+test('a small single trial does not outrank a large replicated study', () => {
+  const small = grade({ design: 'rct', species: 'human', n: 24, dir: 3, mag: 2, rep: 'single' });
+  const cohort = grade({ design: 'obs', species: 'human', n: 5000, dir: 3, mag: 2, rep: 'replicated' });
+  const trial = grade({ design: 'rct', species: 'human', n: 5000, dir: 3, mag: 2, rep: 'replicated' });
+  assert.equal(small.tier, cohort.tier);
+  assert.equal(trial.tier, 'verified');
 });
 
 test('rodent-only work draws as claimed, however careful', () => {

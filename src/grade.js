@@ -9,6 +9,7 @@
  *   score = design x species x replication x sample size (x case-report boost)
  *
  * Then capped, in this order:
+ *   one study, unreplicated  caps at "established" (verified needs replication or a meta-analysis)
  *   dir <= 1            caps at "claimed"     (unsure of direction)
  *   design "mech"       caps at "canon"       (inference, no study)
  *   mag  === 0          caps at "established" (sure it happens, not how much)
@@ -102,6 +103,12 @@ function grade(ev) {
   else tier = 'speculative';
 
   const limits = [];
+  // One trial of two dozen people is not the last word, however well it was
+  // run. "verified" needs the finding repeated, or pooled in a meta-analysis.
+  if (tier === 'verified' && ev.design !== 'meta' && ev.rep !== 'replicated') {
+    tier = 'established';
+    limits.push('one study, not yet replicated, capped at established');
+  }
   if (ev.dir !== undefined && ev.dir <= 1 && rank(tier) > rank('claimed')) {
     tier = 'claimed';
     limits.push('direction uncertain (dir <= 1), capped at claimed');
